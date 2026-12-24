@@ -1,0 +1,95 @@
+name: "ShipSafe OSS — Commercial License, SBOM & Remediation PR Gate"
+description: "Zero-code-upload CI/PR gate that blocks AGPL/GPL/SSPL/BSL traps, suggests MIT/Apache drop-in replacements, and generates CycloneDX 1.5, SPDX 2.3 & verbatim THIRD_PARTY_NOTICES.txt."
+author: "ShipSafe OSS"
+
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  target-path:
+    description: "Repository directory or lockfile path to scan locally"
+    required: false
+    default: "."
+  fail-on-blocked:
+    description: "Fail the CI check (exit code 2) if any BLOCKED copyleft/proprietary trap is detected"
+    required: false
+    default: "true"
+  fail-on-caution:
+    description: "Fail the CI check (exit code 3) if LGPL / CAUTION_REVIEW_REQUIRED dependencies are detected"
+    required: false
+    default: "false"
+  no-registries:
+    description: "Air-gapped offline scan only (zero external package-name metadata requests)"
+    required: false
+    default: "false"
+  max-registry-checks:
+    description: "Maximum live PyPI/npm/crates.io license lookups per run"
+    required: false
+    default: "150"
+  report-out:
+    description: "Output path for Markdown compliance report (set empty string to skip)"
+    required: false
+    default: "COMPLIANCE_AUDIT_REPORT.md"
+  cyclonedx-out:
+    description: "Output path for CycloneDX 1.5 JSON SBOM (set empty string to skip)"
+    required: false
+    default: "shipsafe-sbom.cdx.json"
+  spdx-out:
+    description: "Output path for SPDX 2.3 JSON SBOM (set empty string to skip)"
+    required: false
+    default: "shipsafe-sbom.spdx.json"
+  notices-out:
+    description: "Output path for verbatim THIRD_PARTY_NOTICES.txt attribution bundle (set empty string to skip)"
+    required: false
+    default: "THIRD_PARTY_NOTICES.txt"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python 3.12 (pure stdlib — zero pip installs)
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Run ShipSafe OSS Compliance, SBOM & Remediation Gate
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_TARGET: ${{ inputs.target-path }}
+        INPUT_FAIL_BLOCKED: ${{ inputs.fail-on-blocked }}
+        INPUT_FAIL_CAUTION: ${{ inputs.fail-on-caution }}
+        INPUT_NO_REGISTRIES: ${{ inputs.no-registries }}
+        INPUT_MAX_CHECKS: ${{ inputs.max-registry-checks }}
+        INPUT_REPORT: ${{ inputs.report-out }}
+        INPUT_CDX: ${{ inputs.cyclonedx-out }}
+        INPUT_SPDX: ${{ inputs.spdx-out }}
+        INPUT_NOTICES: ${{ inputs.notices-out }}
+      run: |
+        ARGS=(
+          "--local" "${INPUT_TARGET}"
+          "--max-registry-checks" "${INPUT_MAX_CHECKS}"
+          "--github-step-summary"
+        )
+        if [ -n "${INPUT_REPORT}" ]; then
+          ARGS+=("--emit-report" "${INPUT_REPORT}")
+        fi
+        if [ -n "${INPUT_CDX}" ]; then
+          ARGS+=("--emit-cyclonedx" "${INPUT_CDX}")
+        fi
+        if [ -n "${INPUT_SPDX}" ]; then
+          ARGS+=("--emit-spdx" "${INPUT_SPDX}")
+        fi
+        if [ -n "${INPUT_NOTICES}" ]; then
+          ARGS+=("--emit-notices" "${INPUT_NOTICES}")
+        fi
+        if [ "${INPUT_NO_REGISTRIES}" = "true" ]; then
+          ARGS+=("--no-registries")
+        fi
+        if [ "${INPUT_FAIL_BLOCKED}" = "true" ]; then
+          ARGS+=("--fail-on-blocked")
+        fi
+        if [ "${INPUT_FAIL_CAUTION}" = "true" ]; then
+          ARGS+=("--fail-on-caution")
+        fi
+        python -B "${ACTION_PATH}/scripts/verify_candidates.py" "${ARGS[@]}"

@@ -1,0 +1,22 @@
+ShipSafe OSS — Open-Core Notice
+
+Copyright 2026 ShipSafe OSS
+
+The ShipSafe name, "ShipSafe" / "ShipSafe OSS" / "ShipSafe Commercial", and
+associated logos and branding are trademarks or service marks of ShipSafe. The
+Apache License, Version 2.0 applies to the source code and documentation in this
+open-core bundle, but it does not grant permission to use the ShipSafe name,
+trademarks, service marks, or branding except as required for reasonable and
+customary use in describing the origin of the work and reproducing the content of
+this NOTICE file.
+
+Redistributions of this bundle or derivative works must retain this NOTICE file and
+may not imply endorsement, sponsorship, or affiliation by ShipSafe without prior
+written permission.
+
+This public open-core bundle contains only the 15-entry starter replacement set.
+The proprietary ShipSafe Commercial tier, full replacement graph, local intelligence
+index, weekly License-Flip Radar, and buyer playbooks are not part of this
+Apache-2.0 distribution.
+
+Automated technical findings for engineering review — not a legal opinion or legal advice. This output is generated from automated static analysis of manifests, lockfiles, and license metadata. Static analysis can have false positives and false negatives and may not identify every license obligation, vulnerability, or restriction. The output is provided "AS IS" without warranty or indemnification of any kind. Qualified IP counsel is required to review and provide legal sign-off before relying on the output for commercial release, enterprise procurement, or M&A decisions.

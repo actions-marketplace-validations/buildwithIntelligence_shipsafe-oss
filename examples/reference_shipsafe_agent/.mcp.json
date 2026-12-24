@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "shipsafe-oss": {
+      "command": "python",
+      "args": [
+        "-B",
+        "<ABSOLUTE_PATH_TO_SHIPSafe>/scripts/shipsafe_mcp.py"
+      ]
+    }
+  }
+}

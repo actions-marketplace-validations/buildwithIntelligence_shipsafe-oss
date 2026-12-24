@@ -1,0 +1,5 @@
+# Reference Agent Shim (Cursor / Windsurf)
+# Single source of truth: AGENTS.md in this folder.
+Follow `AGENTS.md` for operating rules, exact commands, boundaries, and
+stop/escalation requirements. Never install packages with a `BLOCKED_*`
+verdict; stop and escalate to a human.

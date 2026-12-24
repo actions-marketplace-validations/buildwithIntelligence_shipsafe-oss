@@ -1,0 +1,91 @@
+{
+  "blueprint": "shipsafe-agent-folder-blueprint",
+  "files": [
+    {
+      "bytes": 278,
+      "path": ".cursorrules",
+      "sha256": "7b3830c212d5178be66432b09eff00ac8b2757379e42883373d6b0382de08f07"
+    },
+    {
+      "bytes": 46,
+      "path": ".gitignore",
+      "sha256": "13051e5bac004f66fc53b7010e55a354586cbe9875fe8aa8b9d1b979a10723c0"
+    },
+    {
+      "bytes": 181,
+      "path": ".mcp.json",
+      "sha256": "5edf49d1e2b0a0c2caa1895736cf54018376c110e3ca414d3ff702236ea2096f"
+    },
+    {
+      "bytes": 96,
+      "path": "01_catalog/README.md",
+      "sha256": "35df7ed86240c2fd30fe3af4847602181bf9cb0e89c454e96bf2ac72b480f5e4"
+    },
+    {
+      "bytes": 105,
+      "path": "02_signals/README.md",
+      "sha256": "06f6469fa4ed778afd50ba50fb566254f7a2037253db5f37ac27744dfe1b2d4f"
+    },
+    {
+      "bytes": 113,
+      "path": "03_risks/README.md",
+      "sha256": "dae2e5404874301eb229a570a2397aeb71790dfcc1faa8f008b02fc511643e55"
+    },
+    {
+      "bytes": 94,
+      "path": "04_parts/README.md",
+      "sha256": "be561286cdccf8fce4eeb2b4d274a14f4281624f1a52b69138626a78be93eadf"
+    },
+    {
+      "bytes": 98,
+      "path": "05_snapshots/README.md",
+      "sha256": "d444f483c1f876ce39f84900f04328200646ba844eff750b6a53f1797da8dfd8"
+    },
+    {
+      "bytes": 96,
+      "path": "06_playbooks/README.md",
+      "sha256": "833e604c111ae1ad7bd57688008daf2dd1c4f4bf957f1c5993ede9925a912d42"
+    },
+    {
+      "bytes": 649,
+      "path": "06_playbooks/START_HERE.md",
+      "sha256": "08c37a155d85525ef9e2539274f092fb91c3f04964d3b0d2f5fa89a8f05b4967"
+    },
+    {
+      "bytes": 237,
+      "path": "08_ai_policy_pack/README.md",
+      "sha256": "580722e7e2cd403a77314bb52f89eb61268d1b3cbf1a3e688640f71213fb93d9"
+    },
+    {
+      "bytes": 3406,
+      "path": "AGENTS.md",
+      "sha256": "cbf938bafab8e0ab8dd70b0996d8e7e438b4ff906d21e31f5b801093d604f28e"
+    },
+    {
+      "bytes": 363,
+      "path": "CHANGELOG.md",
+      "sha256": "bf4de3a6472b7b429773763140af23f0522d4ff38106740823ac037cae4e1087"
+    },
+    {
+      "bytes": 399,
+      "path": "CLAUDE.md",
+      "sha256": "c6fc2b01296dc9c779de9190e83f38f69a4369b78eda2c189c0044c60a245fd1"
+    },
+    {
+      "bytes": 0,
+      "path": "logs/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1025,
+      "path": "README.md",
+      "sha256": "f6ae1e3c28abaea825fbd8d7add2e12b52509a5c5e4d996358c6575ccd1817a5"
+    }
+  ],
+  "generated_at": "2026-12-24T03:21:51Z",
+  "missing_marker": "[NOT_IN_CATALOG]",
+  "name": "ShipSafe Reference Agent",
+  "opp": "OPP-14",
+  "purpose": "Audit any local or remote-target repository folder with deterministic, cited, commercially safe evidence and zero source upload.",
+  "version": "1.0"
+}
