@@ -1,5 +1,7 @@
 # ShipSafe OSS — Open-Core License PR Gate, SBOM, OSV/KEV & MCP Firewall
 
+<!-- mcp-name: io.github.buildwithIntelligence/shipsafe -->
+
 Zero-dependency (pure Python 3.11+ stdlib), zero-code-upload open-source compliance CLI, GitHub Action PR Gate, and MCP server for Claude, Cursor, Gemini, and Codex.
 
 ## Quick Start (Local Scan)
@@ -15,7 +17,12 @@ python -B scripts/verify_candidates.py --local . \
 ```
 
 ## Connect to Cursor / Claude / Gemini (MCP)
-See `08_ai_policy_pack/README.md` and `examples/reference_shipsafe_agent/.mcp.json`
+Install from PyPI or run with `uvx`:
+```bash
+pip install shipsafe-mcp
+# or: uvx shipsafe-mcp
+```
+Point your MCP client at the `shipsafe-mcp` stdio command. See `08_ai_policy_pack/README.md` and `examples/reference_shipsafe_agent/.mcp.json`
 for the 30-second stdio MCP setup.
 
 ## One-Command Reference Agent Loop

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shipsafe-mcp"
+version = "1.0.0"
+description = "Zero-dependency ShipSafe OSS MCP server for license, SBOM, and AI-agent checks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "ShipSafe OSS" }]
+keywords = ["mcp", "sbom", "cyclonedx", "spdx", "license-compliance", "supply-chain-security"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/buildwithIntelligence/shipsafe-oss"
+Repository = "https://github.com/buildwithIntelligence/shipsafe-oss"
+Issues = "https://github.com/buildwithIntelligence/shipsafe-oss/issues"
+
+[project.scripts]
+shipsafe-mcp = "shipsafe_mcp:main"
+
+[tool.setuptools]
+package-dir = {"" = "scripts"}
+py-modules = [
+  "agent_instruction_scanner",
+  "cpp_manifest_parsers",
+  "disclaimer",
+  "infra_config_parsers",
+  "sbom_and_notices",
+  "shipsafe_mcp",
+  "slopsquatting_firewall",
+  "starter_replacements",
+  "vendored_header_walker",
+  "verify_candidates",
+]

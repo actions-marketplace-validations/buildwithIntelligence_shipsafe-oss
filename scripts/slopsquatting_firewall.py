@@ -81,6 +81,20 @@ def load_vetted_package_names(
     if replacements_path.exists():
         try:
             data = json.loads(replacements_path.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    elif replacements_path == DEFAULT_REPLACEMENTS:
+        try:
+            from starter_replacements import STARTER_REPLACEMENTS
+
+            data = {"replacements": STARTER_REPLACEMENTS}
+        except ImportError:
+            data = {}
+    else:
+        data = {}
+
+    if data:
+        try:
             for trap_pkg, entry in (data.get("replacements") or {}).items():
                 ecos = [str(e).lower() for e in (entry.get("ecosystems") or [])]
                 if eco in ecos:

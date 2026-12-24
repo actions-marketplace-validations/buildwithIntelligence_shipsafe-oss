@@ -417,5 +417,10 @@ def serve_stdio() -> None:
             sys.stdout.flush()
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Console-script entry point for `shipsafe-mcp`."""
     serve_stdio()
+
+
+if __name__ == "__main__":
+    main()

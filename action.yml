@@ -1,5 +1,5 @@
-name: "ShipSafe OSS — Commercial License, SBOM & Remediation PR Gate"
-description: "Zero-code-upload CI/PR gate that blocks AGPL/GPL/SSPL/BSL traps, suggests MIT/Apache drop-in replacements, and generates CycloneDX 1.5, SPDX 2.3 & verbatim THIRD_PARTY_NOTICES.txt."
+name: "ShipSafe OSS - License Compliance & SBOM PR Gate"
+description: "Zero-upload PR gate for copyleft traps, permissive swaps, CycloneDX/SPDX SBOMs, and THIRD_PARTY_NOTICES."
 author: "ShipSafe OSS"
 
 branding:
@@ -32,11 +32,11 @@ inputs:
     required: false
     default: "COMPLIANCE_AUDIT_REPORT.md"
   cyclonedx-out:
-    description: "Output path for CycloneDX 1.5 JSON SBOM (set empty string to skip)"
+    description: "Output path for CycloneDX JSON SBOM (set empty string to skip)"
     required: false
     default: "shipsafe-sbom.cdx.json"
   spdx-out:
-    description: "Output path for SPDX 2.3 JSON SBOM (set empty string to skip)"
+    description: "Output path for SPDX JSON SBOM (set empty string to skip)"
     required: false
     default: "shipsafe-sbom.spdx.json"
   notices-out:
@@ -47,7 +47,7 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Set up Python 3.12 (pure stdlib — zero pip installs)
+    - name: Set up Python 3.12 (pure stdlib - zero pip installs)
       uses: actions/setup-python@v5
       with:
         python-version: "3.12"

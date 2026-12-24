@@ -487,6 +487,13 @@ def load_safe_replacements(
 ) -> dict[str, dict[str, Any]]:
     target = path or SAFE_REPLACEMENTS_JSON
     if not target.is_file():
+        if path is None:
+            try:
+                from starter_replacements import STARTER_REPLACEMENTS
+
+                return dict(STARTER_REPLACEMENTS)
+            except ImportError:
+                pass
         return {}
     try:
         payload = json.loads(target.read_text(encoding="utf-8"))
