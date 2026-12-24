@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shipsafe-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Zero-dependency ShipSafe OSS MCP server for license, SBOM, and AI-agent checks."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,6 +30,7 @@ Repository = "https://github.com/buildwithIntelligence/shipsafe-oss"
 Issues = "https://github.com/buildwithIntelligence/shipsafe-oss/issues"
 
 [project.scripts]
+shipsafe = "verify_candidates:cli_main"
 shipsafe-mcp = "shipsafe_mcp:main"
 
 [tool.setuptools]

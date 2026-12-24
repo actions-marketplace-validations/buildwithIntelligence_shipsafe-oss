@@ -22,6 +22,7 @@ import os
 import pathlib
 import re
 import shutil
+import sys
 import stat
 import tempfile
 import threading
@@ -33,6 +34,7 @@ from typing import Any
 
 from disclaimer import FULL_DISCLAIMER, SHORT_DISCLAIMER
 
+SHIPSAFE_VERSION = "1.0.1"
 WORKSPACE_ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG_DIR = WORKSPACE_ROOT / "01_commercial_safe_catalog"
 VIRAL_DIR = WORKSPACE_ROOT / "02_viral_and_breakout_signals"
@@ -40,6 +42,12 @@ ALERTS_DIR = WORKSPACE_ROOT / "03_license_and_risk_alerts"
 DEFAULT_INPUT_CSV = VIRAL_DIR / "weekly_breakouts.csv"
 DEFAULT_OUTPUT_JSON = CATALOG_DIR / "verified_top_picks.json"
 SAFE_REPLACEMENTS_JSON = ALERTS_DIR / "safe_replacements.json"
+
+
+def _read_text_utf8(path: pathlib.Path) -> str:
+    """Read UTF-8 text while tolerating a leading BOM from Windows tools/editors."""
+    return path.read_text(encoding="utf-8-sig", errors="ignore")
+
 
 # High-frequency real-world copyleft / commercial-restricted runtime packages
 # frequently imported inside otherwise MIT/Apache repositories.
@@ -184,7 +192,7 @@ def inspect_license_files(repo_dir: pathlib.Path) -> tuple[str | None, list[str]
     detected: list[str] = []
     for p in sorted(candidates, key=lambda x: x.name):
         try:
-            text = p.read_text(encoding="utf-8", errors="ignore")[:25000]
+            text = _read_text_utf8(p)[:25000]
         except Exception:
             continue
         for label, pat in LICENSE_SIGNATURES:
@@ -342,7 +350,7 @@ def inspect_readme_traps(repo_dir: pathlib.Path) -> tuple[list[str], str]:
     for p in sorted(candidates, key=_readme_sort_key):
         upper = p.name.upper()
         try:
-            text = p.read_text(encoding="utf-8", errors="ignore")[:30000]
+            text = _read_text_utf8(p)[:30000]
         except Exception:
             continue
         if upper.startswith("README") and not summary_excerpt:
@@ -413,7 +421,7 @@ def extract_runtime_dependencies(repo_dir: pathlib.Path) -> tuple[list[tuple[str
     pkg_json = repo_dir / "package.json"
     if pkg_json.is_file():
         try:
-            data = json.loads(pkg_json.read_text(encoding="utf-8", errors="ignore"))
+            data = json.loads(_read_text_utf8(pkg_json))
             if isinstance(data.get("license"), str):
                 manifest_licenses.append(f"package.json:{data['license']}")
             for pkg in (data.get("dependencies") or {}).keys():
@@ -425,7 +433,7 @@ def extract_runtime_dependencies(repo_dir: pathlib.Path) -> tuple[list[tuple[str
     req_txt = repo_dir / "requirements.txt"
     if req_txt.is_file():
         try:
-            for line in req_txt.read_text(encoding="utf-8", errors="ignore").splitlines():
+            for line in _read_text_utf8(req_txt).splitlines():
                 name = _clean_pep508_name(line)
                 if name:
                     deps.append(("pypi", name))
@@ -436,7 +444,7 @@ def extract_runtime_dependencies(repo_dir: pathlib.Path) -> tuple[list[tuple[str
     pyproject = repo_dir / "pyproject.toml"
     if pyproject.is_file():
         try:
-            data = tomllib.loads(pyproject.read_text(encoding="utf-8", errors="ignore"))
+            data = tomllib.loads(_read_text_utf8(pyproject))
             proj = data.get("project") or {}
             lic = proj.get("license")
             if isinstance(lic, str):
@@ -454,7 +462,7 @@ def extract_runtime_dependencies(repo_dir: pathlib.Path) -> tuple[list[tuple[str
     cargo_toml = repo_dir / "Cargo.toml"
     if cargo_toml.is_file():
         try:
-            data = tomllib.loads(cargo_toml.read_text(encoding="utf-8", errors="ignore"))
+            data = tomllib.loads(_read_text_utf8(cargo_toml))
             pkg_sec = data.get("package") or {}
             if isinstance(pkg_sec.get("license"), str):
                 manifest_licenses.append(f"Cargo.toml:{pkg_sec['license']}")
@@ -467,7 +475,7 @@ def extract_runtime_dependencies(repo_dir: pathlib.Path) -> tuple[list[tuple[str
     go_mod = repo_dir / "go.mod"
     if go_mod.is_file():
         try:
-            for mod in _parse_go_mod_dependencies(go_mod.read_text(encoding="utf-8", errors="ignore")):
+            for mod in _parse_go_mod_dependencies(_read_text_utf8(go_mod)):
                 deps.append(("gomod", mod))
         except Exception:
             pass
@@ -496,7 +504,7 @@ def load_safe_replacements(
                 pass
         return {}
     try:
-        payload = json.loads(target.read_text(encoding="utf-8"))
+        payload = json.loads(_read_text_utf8(target))
         reps = payload.get("replacements")
         return reps if isinstance(reps, dict) else {}
     except (ValueError, OSError):
@@ -558,7 +566,7 @@ def _extract_lockfile_details(
     pkg_lock = repo_dir / "package-lock.json"
     if pkg_lock.is_file():
         try:
-            data = json.loads(pkg_lock.read_text(encoding="utf-8", errors="ignore"))
+            data = json.loads(_read_text_utf8(pkg_lock))
             if isinstance(data, dict):
                 lockfiles_parsed.append("package-lock.json")
                 packages = data.get("packages")
@@ -589,7 +597,7 @@ def _extract_lockfile_details(
     uv_lock = repo_dir / "uv.lock"
     if uv_lock.is_file():
         try:
-            data = tomllib.loads(uv_lock.read_text(encoding="utf-8", errors="ignore"))
+            data = tomllib.loads(_read_text_utf8(uv_lock))
             if isinstance(data, dict):
                 lockfiles_parsed.append("uv.lock")
                 for pkg in data.get("package") or []:
@@ -607,7 +615,7 @@ def _extract_lockfile_details(
     poetry_lock = repo_dir / "poetry.lock"
     if poetry_lock.is_file():
         try:
-            data = tomllib.loads(poetry_lock.read_text(encoding="utf-8", errors="ignore"))
+            data = tomllib.loads(_read_text_utf8(poetry_lock))
             if isinstance(data, dict):
                 lockfiles_parsed.append("poetry.lock")
                 for pkg in data.get("package") or []:
@@ -625,7 +633,7 @@ def _extract_lockfile_details(
     cargo_lock = repo_dir / "Cargo.lock"
     if cargo_lock.is_file():
         try:
-            data = tomllib.loads(cargo_lock.read_text(encoding="utf-8", errors="ignore"))
+            data = tomllib.loads(_read_text_utf8(cargo_lock))
             if isinstance(data, dict):
                 lockfiles_parsed.append("Cargo.lock")
                 for pkg in data.get("package") or []:
@@ -643,7 +651,7 @@ def _extract_lockfile_details(
     go_sum = repo_dir / "go.sum"
     if go_sum.is_file():
         try:
-            lines = go_sum.read_text(encoding="utf-8", errors="ignore").splitlines()
+            lines = _read_text_utf8(go_sum).splitlines()
             lockfiles_parsed.append("go.sum")
             for raw_line in lines:
                 tokens = raw_line.strip().split()
@@ -782,7 +790,7 @@ def fingerprint_build_and_parts(repo_dir: pathlib.Path) -> dict[str, Any]:
             try:
                 if p.stat().st_size > 24000 or p.stat().st_size < 600:
                     continue
-                content = p.read_text(encoding="utf-8", errors="ignore")
+                content = _read_text_utf8(p)
             except Exception:
                 continue
             lines = content.splitlines()
@@ -1735,10 +1743,18 @@ def audit_local_target(
     return result
 
 
-def main() -> int:
+def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Deep-verify commercial-safe OSS candidates or audit a local repo/lockfile."
+        description="Deep-verify commercial-safe OSS candidates or audit a local repo/lockfile.",
+        epilog=(
+            "Examples:\n"
+            "  shipsafe --local . --policy eu-cra-2027 --emit-cyclonedx shipsafe-sbom.cdx.json --fail-on-blocked\n"
+            "  shipsafe --local ./repo --emit-report COMPLIANCE_AUDIT_REPORT.md --emit-notices THIRD_PARTY_NOTICES.txt\n"
+            "  python -B scripts/verify_candidates.py --local ./repo --no-registries\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    parser.add_argument("--version", action="version", version=f"ShipSafe OSS {SHIPSAFE_VERSION}")
     parser.add_argument("--input", type=pathlib.Path, default=DEFAULT_INPUT_CSV)
     parser.add_argument("--output", type=pathlib.Path, default=DEFAULT_OUTPUT_JSON)
     parser.add_argument("--top", type=int, default=6, help="Number of top breakout candidates to clone & scan")
@@ -1832,7 +1848,12 @@ def main() -> int:
         default=150,
         help="Max live registry lookups during --local audits (default: 150)",
     )
-    args = parser.parse_args()
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
 
     if args.local is not None:
         try:
@@ -1964,6 +1985,15 @@ def main() -> int:
         )
     )
     return 0
+
+
+def cli_main(argv: list[str] | None = None) -> int:
+    """Console entry point for `shipsafe`; print help instead of running the pipeline with no args."""
+    effective_args = sys.argv[1:] if argv is None else list(argv)
+    if not effective_args:
+        build_arg_parser().print_help()
+        return 0
+    return main(effective_args)
 
 
 if __name__ == "__main__":

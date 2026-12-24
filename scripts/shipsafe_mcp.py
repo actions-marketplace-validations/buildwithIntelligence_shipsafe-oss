@@ -33,7 +33,7 @@ import slopsquatting_firewall as sf
 import verify_candidates as vc
 
 SERVER_NAME = "shipsafe-oss-mcp"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.0.1"
 PROTOCOL_VERSION = "2026-07-28"
 
 JSON_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
@@ -417,8 +417,33 @@ def serve_stdio() -> None:
             sys.stdout.flush()
 
 
+USAGE = """usage: shipsafe-mcp [--help] [--version] [--stdio]
+
+ShipSafe OSS MCP server (stdio transport, pure Python stdlib).
+
+With no arguments, reads newline-delimited MCP JSON-RPC 2.0 messages from
+stdin and writes responses to stdout. Run with --help or --version for CLI
+usage; run `shipsafe --local <path>` (or `python -m verify_candidates
+--local <path>`) for local lockfile/SBOM audits outside MCP.
+"""
+
+
 def main() -> None:
     """Console-script entry point for `shipsafe-mcp`."""
+    args = sys.argv[1:]
+    if any(arg in ("-h", "--help") for arg in args):
+        print(USAGE.rstrip())
+        return
+    if any(arg in ("-V", "--version") for arg in args):
+        print(f"ShipSafe OSS MCP {SERVER_VERSION}")
+        return
+    remaining = [arg for arg in args if arg != "--stdio"]
+    if remaining:
+        sys.stderr.write(f"shipsafe-mcp: unrecognized arguments: {' '.join(remaining)}\n{USAGE}")
+        raise SystemExit(2)
+    if not args and sys.stdin.isatty():
+        print(USAGE.rstrip())
+        return
     serve_stdio()
 
 

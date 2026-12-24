@@ -4,9 +4,10 @@
 
 Zero-dependency (pure Python 3.11+ stdlib), zero-code-upload open-source compliance CLI, GitHub Action PR Gate, and MCP server for Claude, Cursor, Gemini, and Codex.
 
-## Quick Start (Local Scan)
+## Quick Start (PyPI or Source Checkout)
 ```bash
-python -B scripts/verify_candidates.py --local . \
+pip install shipsafe-mcp
+shipsafe --local . \
   --policy eu-cra-2027 \
   --emit-exec-summary EXEC_SUMMARY.md \
   --emit-cyclonedx sbom.cdx.json \
@@ -15,15 +16,16 @@ python -B scripts/verify_candidates.py --local . \
   --check-slopsquatting \
   --fail-on-blocked
 ```
+If `pip` warns that its user Scripts directory is not on `PATH` (common on Windows), use the same interpreter in module mode:
+`python -m verify_candidates --local . ...`. From a source checkout without installing, run `python -B scripts/verify_candidates.py --local . ...`.
 
 ## Connect to Cursor / Claude / Gemini (MCP)
-Install from PyPI or run with `uvx`:
+Install from PyPI:
 ```bash
 pip install shipsafe-mcp
-# or: uvx shipsafe-mcp
+shipsafe-mcp --help
 ```
-Point your MCP client at the `shipsafe-mcp` stdio command. See `08_ai_policy_pack/README.md` and `examples/reference_shipsafe_agent/.mcp.json`
-for the 30-second stdio MCP setup.
+Point your MCP client at `shipsafe-mcp` (or `python -m shipsafe_mcp` if pip's Scripts directory is not on `PATH`). Running `shipsafe-mcp` with no arguments starts the stdio server. For a zero-install source checkout, run `python -B scripts/shipsafe_mcp.py` and see `08_ai_policy_pack/README.md` and `examples/reference_shipsafe_agent/.mcp.json` for the 30-second stdio MCP setup.
 
 ## One-Command Reference Agent Loop
 ```bash
